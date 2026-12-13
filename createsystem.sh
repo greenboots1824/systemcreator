@@ -1,5 +1,4 @@
 #!/bin/bash
-
 set -e
 
 # Static global (and important) variables
@@ -66,7 +65,7 @@ while getopts ":muhvgbdH:f:s:o:" OPTS; do
 			help_cmd
 			;;
 		\?) # Invalid option
-			printf "Invalid option: -%s" "$OPTARG"
+			printf "Invalid option: -%s\n" "$OPTARG"
 			exit 1
 			;;
 	esac
@@ -210,14 +209,16 @@ if [ $# -ge 1 ]; then
 fi
 
 # Setting locale.gen
-printf "[*] Setting locales...\n"
+printf "[*] Checking locales...\n"
 if ! run chroot "$IMAGE_MOUNT" /bin/sh -c "command -v locale-gen" 2>&1; then
 	run chroot "$IMAGE_MOUNT" /bin/sh -c "apt-get install -y locales"
 fi
 
 printf "[*] Setting locale.gen...\n"
-sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' "${IMAGE_MOUNT}/etc/locale.gen"
+sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' \
+	"${IMAGE_MOUNT}/etc/locale.gen"
 
+printf "[*] Generating locales...\n"
 run chroot "$IMAGE_MOUNT" /bin/sh -c "locale-gen"
 
 # Setting locale.conf
